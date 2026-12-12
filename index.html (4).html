@@ -1,0 +1,631 @@
+<title>Black Whole Business OS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky brand header + scrolling tab strip, one working view below, modal sheet for forms. Dark card feel, red/gold accents from the Black Whole identity. */
+:root{
+  --bg:#0B0B0C; --surface:#141416; --surface2:#1C1C1F; --line:#2B2B30;
+  --fg:#EFECE6; --muted:#9B978E; --red:#E2222C; --gold:#C9A24A;
+  --good:#58B87F; --warn:#E3A33B; --bad:#FF6A6F;
+  --display:"Cinzel","Times New Roman",serif;
+  --body:"Inter","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{
+  background:var(--bg);color:var(--fg);font:14px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 48px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:1080px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:12px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;margin:0 auto}
+.mark{font-family:var(--display);font-weight:700;letter-spacing:.18em;font-size:15px}
+.mark small{display:block;font-family:var(--body);font-weight:500;letter-spacing:.14em;font-size:10px;color:var(--gold);text-transform:uppercase}
+.who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--good)}
+nav#tabs{display:flex;gap:4px;overflow-x:auto;max-width:1080px;margin:10px auto 0;padding-bottom:0;scrollbar-width:none}
+nav#tabs::-webkit-scrollbar{display:none}
+nav#tabs a{flex:none;color:var(--muted);text-decoration:none;padding:9px 14px;border-bottom:2px solid transparent;font-weight:500;white-space:nowrap}
+nav#tabs a.on{color:var(--fg);border-color:var(--red)}
+main{max-width:1080px;margin:0 auto;padding-top:20px}
+h1{font-size:20px;margin:0;font-weight:600}
+h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .v.pos{color:var(--good)} .tile .v.neg{color:var(--bad)}
+.tile .s{font-size:11px;color:var(--muted);margin-top:2px}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+.btn{font:inherit;color:var(--fg);background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;min-height:38px}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:12px}
+.btn.del{color:var(--bad)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%;min-height:40px}
+select{width:auto;max-width:100%}
+.form select{width:100%}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted)}
+label input,label select,label textarea{margin-top:4px;color:var(--fg);font-size:14px}
+label.ck{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:14px}
+label.ck input{width:auto;min-height:0;margin:0}
+.form{display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--line);white-space:nowrap}
+.pill.good{color:var(--good);border-color:#2f6d4a} .pill.warn{color:var(--warn);border-color:#7a5a20}
+.pill.bad{color:var(--bad);border-color:#7d2c2f} .pill.gold{color:var(--gold);border-color:#6d5a2b}
+.sample{font-size:10px;color:var(--gold);border:1px dashed #6d5a2b;border-radius:3px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:6px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
+.hbar{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.hbar .tr{background:var(--surface2);height:8px;border-radius:2px;overflow:hidden}
+.hbar .tr b{display:block;height:100%;background:var(--gold)}
+.note{border-left:2px solid var(--gold);padding:8px 12px;background:var(--surface);color:var(--muted);font-size:13px;margin-bottom:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:8px;width:100%;max-width:560px;padding:18px;margin:auto 0}
+.sheet h2{font-size:17px;margin-bottom:14px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.it{display:grid;grid-template-columns:1fr 64px 84px 34px;gap:6px;margin-bottom:6px;align-items:center}
+.it input,.it select{margin:0;width:100%}
+#sum{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-variant-numeric:tabular-nums}
+#sum div{display:flex;justify-content:space-between;padding:2px 0}
+#sum .t{font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:4px;z-index:60;font-weight:500;max-width:90vw}
+.shopHero{text-align:center;padding:36px 16px 30px;border:1px solid var(--line);border-radius:6px;background:var(--surface);margin-bottom:16px}
+.shopHero .w{font-family:var(--display);font-size:clamp(26px,7vw,44px);letter-spacing:.2em;font-weight:700}
+.shopHero .ar{font-size:20px;color:var(--gold);margin-top:2px}
+.shopHero .tag{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.links a{color:var(--fg);text-decoration:none;border:1px solid var(--line);padding:8px 16px;border-radius:4px;background:var(--bg)}
+.links a:hover{border-color:var(--gold);color:var(--gold)}
+.pg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0}
+.pc .art{aspect-ratio:4/5;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#18181b,#0B0B0C);font-family:var(--display);font-size:28px;letter-spacing:.14em;color:var(--gold);border-bottom:1px solid var(--line)}
+.pc .b{padding:12px}
+.th{width:38px;height:48px;object-fit:cover;border-radius:3px;margin-right:10px;vertical-align:middle;background:var(--surface2)}
+.szr{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px}
+.pc .nm{font-weight:600;overflow-wrap:anywhere}
+.pc .mt{font-size:12px;color:var(--muted);margin-top:2px}
+.pc .pr{margin-top:8px;font-weight:600}
+details summary{cursor:pointer;color:var(--muted);font-size:12px}
+@media (max-width:520px){.g3{grid-template-columns:1fr 1fr}.hbar{grid-template-columns:90px 1fr auto}}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .15s}}
+</style>
+
+<header class="top"><div class="brandrow">
+  <div class="mark">BLACK WHOLE<small>Business OS</small></div>
+  <div class="who"><span class="dot" id="dot"></span><span id="who">সংযোগ হচ্ছে…</span></div>
+</div>
+<nav id="tabs" aria-label="মেনু"></nav></header>
+<main id="view"><div class="empty">লোড হচ্ছে…</div></main>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+window.addEventListener("error",e=>{try{$("#who").textContent="ত্রুটি: "+(e.message||"অজানা")}catch(_){}});
+window.addEventListener("unhandledrejection",e=>{try{$("#who").textContent="ত্রুটি: "+((e.reason&&e.reason.message)||"অজানা")}catch(_){}});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nb=n=>(Math.round((+n||0)*100)/100).toLocaleString("bn-BD");
+const nbp=n=>(+n||0).toLocaleString("bn-BD",{useGrouping:false});
+const tk=n=>"৳"+nb(n);
+const MN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const MS=["জানু","ফেব্রু","মার্চ","এপ্রি","মে","জুন","জুলা","আগ","সেপ্টে","অক্টো","নভে","ডিসে"];
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const mLabel=k=>MN[+k.slice(5,7)-1]+" "+nbp(+k.slice(0,4));
+const ST={pending:["অপেক্ষমান","warn"],shipped:["কুরিয়ারে","gold"],delivered:["ডেলিভারড","good"],returned:["ফেরত","bad"],cancelled:["বাতিল","bad"]};
+const COURIERS=["Pathao","Steadfast","RedX","Paperfly","Sundarban","eCourier","হাতে হাতে"];
+const EXPC=["ভাড়া","বেতন","কাপড় / কাঁচামাল","প্রিন্টিং ও এমব্রয়ডারি","প্যাকেজিং","মার্কেটিং / বিজ্ঞাপন","কুরিয়ার","যাতায়াত","অন্যান্য"];
+const DEF={shop:"Black Whole",branches:["মূল দোকান","অনলাইন"],cats:["হুডি","টি-শার্ট","ক্যাপ","জ্যাকেট","অন্যান্য"],low:5,fields:["ফ্যাব্রিক","GSM"],social:{instagram:"https://instagram.com/blackwholee",tiktok:"",youtube:"",facebook:"",whatsapp:""}};
+
+let db=null,user=null,isAdmin=false,isStaff=false,ready=false;
+const S={pub:null,products:[],costs:[],sales:[],payments:[],expenses:[],restocks:[],staff:[],cfg:null};
+const L={};
+const F={month:today().slice(0,7),channel:"",branch:"",status:"",cat:""};
+let tab="dash",C={};
+const cfg=()=>{const c=S.cfg||{};return{shop:c.shop||DEF.shop,branches:c.branches&&c.branches.length?c.branches:DEF.branches,cats:c.cats&&c.cats.length?c.cats:DEF.cats,showDaily:c.showDaily!==false,low:c.low!=null?c.low:DEF.low,fields:c.fields?c.fields:DEF.fields,social:Object.assign({},DEF.social,c.social||{})}};
+
+/* ---------- data helpers ---------- */
+const itemsSum=s=>(s.items||[]).reduce((a,i)=>a+i.qty*i.price,0);
+const itemsCost=s=>(s.items||[]).reduce((a,i)=>a+i.qty*(i.cost||0),0);
+const live=s=>s.status!=="returned"&&s.status!=="cancelled";
+const pname=p=>[p.name,p.size,p.color].filter(Boolean).join(" · ");
+function calc(){
+  const sold={},rest={},paidBy={},cost={};
+  S.sales.forEach(s=>{if(live(s))(s.items||[]).forEach(i=>{sold[i.pid]=(sold[i.pid]||0)+i.qty})});
+  S.restocks.forEach(r=>{rest[r.pid]=(rest[r.pid]||0)+r.qty});
+  S.payments.forEach(p=>{paidBy[p.saleId]=(paidBy[p.saleId]||0)+p.amount});
+  S.costs.forEach(c=>{cost[c.id]=c.cost||0});
+  const stock={};S.products.forEach(p=>{stock[p.id]=(p.opening||0)+(rest[p.id]||0)-(sold[p.id]||0)});
+  const paid=s=>(+s.paid||0)+(paidBy[s.id]||0);
+  const due=s=>live(s)?Math.max(0,s.total-paid(s)):0;
+  return{sold,stock,cost,paid,due};
+}
+const monthSales=m=>S.sales.filter(s=>live(s)&&(s.date||"").slice(0,7)===m);
+const monthExp=m=>S.expenses.filter(e=>(e.date||"").slice(0,7)===m);
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
+const profitOf=s=>itemsSum(s)-(s.discount||0)-itemsCost(s);
+function monthsList(){
+  const set=new Set([today().slice(0,7),F.month]);
+  S.sales.concat(S.expenses).forEach(x=>{if(x.date)set.add(x.date.slice(0,7))});
+  return[...set].sort().reverse();
+}
+function monthSel(){return `<select data-f="month" aria-label="মাস">${monthsList().map(m=>`<option value="${m}"${m===F.month?" selected":""}>${mLabel(m)}</option>`).join("")}</select>`}
+const sampleTag=x=>x.sample?'<span class="sample">নমুনা</span>':"";
+
+async function add(coll,data){
+  const ref=db.collection(coll).doc();
+  data.id=ref.id;data.createdAt=new Date().toISOString();
+  try{data.by=(await user.id())||null}catch(e){}
+  await ref.set(data);return ref;
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3200)}
+async function guard(fn){try{await fn()}catch(e){toast("সেভ হয়নি: "+(e&&e.message?e.message:"আবার চেষ্টা করুন"))}}
+
+/* ---------- modal ---------- */
+function openModal(title,html,onSubmit,submitLabel){
+  const m=$("#modal");
+  m.className="modal";m.hidden=false;
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><form id="mf" class="form">${html}<div class="acts"><button type="button" class="btn" data-act="close">বাতিল</button>${onSubmit?`<button class="btn pri" type="submit">${esc(submitLabel||"সেভ করুন")}</button>`:""}</div></form></div>`;
+  const f=$("#mf");
+  f.addEventListener("submit",async e=>{e.preventDefault();if(!onSubmit)return;const b=f.querySelector("[type=submit]");b.disabled=true;try{const ok=await onSubmit(new FormData(f),f);if(ok!==false)closeModal()}catch(err){toast("সেভ হয়নি: "+(err&&err.message?err.message:"আবার চেষ্টা করুন"))}b.disabled=false});
+  const first=f.querySelector("input,select,textarea");if(first&&!first.type.match(/date/))first.focus();
+  return f;
+}
+function closeModal(){const m=$("#modal");m.hidden=true;m.innerHTML=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal()});
+$("#modal").addEventListener("mousedown",e=>{if(e.target.id==="modal")closeModal()});
+
+const opt=(arr,sel)=>arr.map(a=>`<option${a===sel?" selected":""}>${esc(a)}</option>`).join("");
+
+/* ---------- views ---------- */
+const VIEWS={};
+const TABS=[["dash","ড্যাশবোর্ড",0],["sales","বিক্রি ও অর্ডার",0],["dues","বাকি খাতা",0],["products","পণ্য ও স্টক",1],["expenses","খরচ",1],["team","শাখা ও স্টাফ",1],["reports","রিপোর্ট",1],["shop","অনলাইন শপ",0],["config","সেটিংস",1]];
+
+VIEWS.dash=function(){
+  const m=F.month,ms=monthSales(m),ex=monthExp(m);
+  const sales=sum(ms,s=>s.total),gross=sum(ms,profitOf),exp=sum(ex,e=>e.amount),net=gross-exp;
+  const dueAll=sum(S.sales,C.due);
+  const stockVal=sum(S.products,p=>Math.max(0,C.stock[p.id])*(C.cost[p.id]||0));
+  const cash=sum(S.sales.filter(live),C.paid)-sum(S.expenses,e=>e.amount);
+  const low=S.products.filter(p=>C.stock[p.id]<=(p.reorder!=null?p.reorder:cfg().low)).sort((a,b)=>C.stock[a.id]-C.stock[b.id]);
+  const online=sum(ms.filter(s=>s.channel==="অনলাইন"),s=>s.total),off=sales-online;
+  const recent=S.sales.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.no||0)-(a.no||0)).slice(0,6);
+  return `<div class="bar"><h1>ড্যাশবোর্ড</h1><div class="r">${monthSel()}${isStaff?`<button class="btn pri" data-act="newSale">+ নতুন বিক্রি</button>`:""}</div></div>
+  <div class="grid tiles">
+   <div class="tile"><div class="l">মাসের বিক্রি</div><div class="v">${tk(sales)}</div><div class="s">${nb(ms.length)}টি অর্ডার</div></div>
+   ${isAdmin?`<div class="tile"><div class="l">মোট লাভ</div><div class="v">${tk(gross)}</div><div class="s">খরচের আগে</div></div>
+   <div class="tile"><div class="l">মাসের খরচ</div><div class="v">${tk(exp)}</div><div class="s">${nb(ex.length)}টি এন্ট্রি</div></div>
+   <div class="tile"><div class="l">নিট লাভ</div><div class="v ${net>=0?"pos":"neg"}">${net<0?"−":""}${tk(Math.abs(net))}</div><div class="s">লাভ − খরচ</div></div>`:""}
+   <div class="tile"><div class="l">মোট বাকি</div><div class="v">${tk(dueAll)}</div><div class="s">সব কাস্টমার</div></div>
+   ${isAdmin?`<div class="tile"><div class="l">ক্যাশ হাতে</div><div class="v ${cash>=0?"":"neg"}">${tk(cash)}</div><div class="s">আদায় − খরচ</div></div>
+   <div class="tile"><div class="l">স্টকের মূল্য</div><div class="v">${tk(stockVal)}</div><div class="s">কেনা দামে</div></div>`:""}
+  </div>
+  ${isAdmin?`<div class="panel" style="margin-bottom:12px"><h2>গত ৬ মাস</h2>${chart6()}</div>`:""}
+  <div class="grid two">
+   <div class="panel"><h2>কম স্টক ও পুনরায় কেনার সতর্কতা</h2>${low.length?`<div class="tw"><table><tbody>${low.slice(0,8).map(p=>`<tr><td>${esc(pname(p))}${sampleTag(p)}</td><td class="n">${C.stock[p.id]<=0?'<span class="pill bad">স্টক নেই</span>':`<span class="pill warn">${nb(C.stock[p.id])}টি বাকি</span>`}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">সব পণ্যের স্টক ঠিক আছে</div>`}</div>
+   <div class="panel"><h2>অনলাইন বনাম অফলাইন (${mLabel(m)})</h2>
+     ${hb("অনলাইন",online,sales)}${hb("অফলাইন",off,sales)}
+     <h2 style="margin-top:18px">সাম্প্রতিক বিক্রি</h2>
+     ${recent.length?`<div class="tw"><table><tbody>${recent.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer||"ওয়াক-ইন")}${sampleTag(s)}</td><td class="n">${tk(s.total)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">এখনও কোনো বিক্রি নেই। "নতুন বিক্রি" চাপুন।</div>`}
+   </div></div>`;
+};
+function hb(l,v,t){const p=t?Math.round(v/t*100):0;return `<div class="hbar"><span>${l}</span><span class="tr"><b style="width:${p}%"></b></span><span>${tk(v)}</span></div>`}
+function chart6(){
+  const now=new Date(),keys=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(d.getFullYear()+"-"+pad(d.getMonth()+1))}
+  const data=keys.map(k=>{const ms=monthSales(k);const g=sum(ms,profitOf)-sum(monthExp(k),e=>e.amount);return{k,s:sum(ms,x=>x.total),n:g}});
+  const max=Math.max(1000,...data.map(d=>Math.max(d.s,d.n))),min=Math.min(0,...data.map(d=>d.n));
+  const W=600,H=230,L=44,T=14,B=28,ih=H-T-B,rng=max-min,y=v=>T+(max-v)/rng*ih,gw=(W-L-8)/data.length,bw=Math.min(26,gw/2-4);
+  const kfmt=v=>(v<0?"−":"")+nb(Math.round(Math.abs(v)/1000))+"k";
+  let g=`<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  [max,(max+min)/2].forEach(v=>{g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${kfmt(v)}</text>`});
+  g+=`<text x="${L-6}" y="${y(0)+4}" text-anchor="end">০</text>`;
+  data.forEach((d,i)=>{
+    const cx=L+gw*i+gw/2;
+    const bar=(x,v,fill)=>{const y0=y(0),y1=y(v);return `<rect x="${x}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1,Math.abs(y0-y1))}" rx="2" fill="${fill}"><title>${tk(v)}</title></rect>`};
+    g+=bar(cx-bw-1,d.s,"var(--gold)")+bar(cx+1,d.n,"var(--fg)");
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${MS[+d.k.slice(5)-1]}</text>`;
+    if(d.s)g+=`<text x="${cx-bw/2-1}" y="${y(d.s)-4}" text-anchor="middle">${kfmt(d.s)}</text>`;
+  });
+  return `<div class="legend"><span><i style="background:var(--gold)"></i>বিক্রি</span><span><i style="background:var(--fg)"></i>নিট লাভ</span><span>হাজার টাকায়</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="গত ছয় মাসের বিক্রি ও নিট লাভ">${g}</svg>`;
+}
+
+VIEWS.products=function(){
+  const list=S.products.filter(p=>!F.cat||p.cat===F.cat).sort((a,b)=>pname(a).localeCompare(pname(b),"bn"));
+  return `<div class="bar"><h1>পণ্য ও স্টক</h1><div class="r"><select data-f="cat"><option value="">সব ধরন</option>${cfg().cats.map(c=>`<option${c===F.cat?" selected":""}>${esc(c)}</option>`).join("")}</select><button class="btn pri" data-act="editProduct">+ নতুন পণ্য</button></div></div>
+  <div class="note">প্রতিটি সাইজ ও কালার আলাদা লাইন। একই ডিজাইনের অন্য সাইজের জন্য "কপি" চাপুন। স্টক = শুরুর স্টক + নতুন আসা − বিক্রি। ফেরত বা বাতিল অর্ডারের স্টক নিজে থেকে ফিরে আসে।</div>
+  ${list.length?`<div class="panel tw"><table><thead><tr><th>পণ্য</th><th>ধরন</th><th class="n">স্টক</th><th class="n">কেনা</th><th class="n">বিক্রি দাম</th><th class="n">মার্জিন</th><th></th></tr></thead><tbody>
+  ${list.map(p=>{const st=C.stock[p.id],c=C.cost[p.id]||0,mg=p.price?Math.round((p.price-c)/p.price*100):0,lowAt=p.reorder!=null?p.reorder:cfg().low;
+   return `<tr><td style="white-space:nowrap">${p.img?`<img class="th" src="/_blob/${esc(p.img)}" alt="">`:""}<span style="display:inline-block;vertical-align:middle;white-space:normal">${esc(pname(p))}${sampleTag(p)}<div class="muted" style="font-size:11px">${esc(p.sku||"")}${Object.values(p.extra||{}).filter(Boolean).length?" · "+esc(Object.values(p.extra).filter(Boolean).join(" · ")):""}${p.listed?" · শপে":""}</div></span></td><td>${esc(p.cat||"")}</td>
+   <td class="n">${st<=0?'<span class="pill bad">০</span>':st<=lowAt?`<span class="pill warn">${nb(st)}</span>`:nb(st)}</td><td class="n">${tk(c)}</td><td class="n">${tk(p.price)}</td><td class="n">${nbp(mg)}%</td>
+   <td class="n" style="white-space:nowrap"><button class="btn sm" data-act="restock" data-id="${p.id}">+ স্টক</button> <button class="btn sm" data-act="editProduct" data-id="${p.id}">এডিট</button> <button class="btn sm" data-act="dupProduct" data-id="${p.id}">কপি</button> <button class="btn sm del" data-act="delProduct" data-id="${p.id}">মুছুন</button></td></tr>`}).join("")}
+  </tbody></table></div>`:`<div class="empty">কোনো পণ্য নেই। "নতুন পণ্য" চেপে প্রথম পণ্য যোগ করুন।</div>`}`;
+};
+const SIZES=["S","M","L","XL","XXL","ফ্রি সাইজ"];
+async function compress(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("ছবি পড়া যায়নি"));i.src=url});
+  const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return new Promise(ok=>c.toBlob(bl=>ok(bl),"image/jpeg",.82));
+}
+function productModal(id,dup){
+  const p=S.products.find(x=>x.id===id)||{},c=C.cost[id]||0,isNew=!id||dup,fields=cfg().fields,ex=p.extra||{};
+  const sizeBlock=isNew?`<div><label style="margin-bottom:6px">সাইজ বাছুন ও প্রতিটির স্টক</label><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">${SIZES.map(z=>`<div class="szr"><label class="ck"><input type="checkbox" name="sz_${z}"> ${z}</label><input type="number" min="0" inputmode="numeric" name="q_${z}" placeholder="স্টক" style="margin-top:6px"></div>`).join("")}</div><div class="g2" style="margin-top:8px"><label>অন্য সাইজ (কমা দিয়ে, যেমন 32, 34)<input name="size_other"></label><label>অন্য সাইজের স্টক (প্রতিটি)<input name="q_other" type="number" min="0" inputmode="numeric"></label></div></div>`
+   :`<div class="g2"><label>সাইজ<input name="size" value="${esc(p.size||"")}"></label><label>শুরুর স্টক<input name="opening" type="number" min="0" inputmode="numeric" required value="${p.opening||0}"></label></div>`;
+  const exBlock=fields.length?`<div class="g2">${fields.map((f,i)=>`<label>${esc(f)}<input name="x_${i}" value="${esc(ex[f]||"")}"></label>`).join("")}</div>`:"";
+  const f=openModal(isNew&&!dup?"নতুন পণ্য":dup?"পণ্য কপি":"পণ্য এডিট",`
+   <label>ডিজাইন / পণ্যের নাম<input name="name" required value="${esc(p.name||"")}"></label>
+   <div class="g2"><label>ধরন<select name="cat">${opt(cfg().cats,p.cat)}</select></label><label>প্রোডাক্ট কোড${isNew?" (সাইজ নিজে যোগ হবে)":""}<input name="sku" value="${dup?"":esc(p.sku||"")}" placeholder="BW-VH"></label></div>
+   <label>কালার<input name="color" value="${esc(p.color||"")}"></label>
+   <div class="g2"><label>কেনা / তৈরির দাম (৳)<input name="cost" type="number" min="0" step="any" inputmode="decimal" required value="${c||""}"></label><label>বিক্রির দাম (৳)<input name="price" type="number" min="0" step="any" inputmode="decimal" required value="${p.price||""}"></label></div>
+   ${sizeBlock}
+   <label>কম স্টক সতর্কতা (সংখ্যা)<input name="reorder" type="number" min="0" inputmode="numeric" value="${p.reorder!=null?p.reorder:""}" placeholder="${cfg().low}"></label>
+   ${exBlock}
+   <div>${p.img?`<img class="th" style="width:64px;height:80px" src="/_blob/${esc(p.img)}" alt=""> `:""}<label style="display:inline-block;vertical-align:top;min-width:200px">পণ্যের ছবি${p.img?" (নতুন দিলে বদলাবে)":""}<input type="file" name="img" accept="image/*"></label></div>
+   <label class="ck"><input type="checkbox" name="listed"${p.listed!==false?" checked":""}> অনলাইন শপে দেখান</label>`,
+  fd=>guard(async()=>{
+    const name=fd.get("name").trim();
+    if(!name)throw new Error("নাম দিন");
+    let sizes=[];
+    if(isNew){
+      SIZES.forEach(z=>{if(fd.get("sz_"+z)==="on")sizes.push([z,+fd.get("q_"+z)||0])});
+      (fd.get("size_other")||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(z=>sizes.push([z,+fd.get("q_other")||0]));
+      if(!sizes.length){toast("কমপক্ষে একটি সাইজ বাছুন");throw new Error("সাইজ বাছুন")}
+    }
+    let img=p.img||"";
+    const file=fd.get("img");
+    if(file&&file.size){
+      const as=await claude.use("assets");
+      if(!as)throw new Error("ছবি আপলোড শুধু অ্যাডমিন করতে পারে");
+      const r=await as.upload(await compress(file));img=r.id;
+    }
+    const extra={};fields.forEach((f,i)=>{const v=(fd.get("x_"+i)||"").trim();if(v)extra[f]=v});
+    const base={name,cat:fd.get("cat"),color:fd.get("color").trim(),price:+fd.get("price"),reorder:fd.get("reorder")===""?null:+fd.get("reorder"),listed:fd.get("listed")==="on",img,extra};
+    const cost=+fd.get("cost"),sku=fd.get("sku").trim();
+    if(isNew){
+      for(const z of sizes){
+        const pid=db.collection("products").doc().id;
+        await db.doc("products/"+pid).set(Object.assign({id:pid,size:z[0],sku:sku?sku+"-"+z[0].replace(/\s+/g,""):"",opening:z[1]},base));
+        await db.doc("costs/"+pid).set({id:pid,cost});
+      }
+      toast(nb(sizes.length)+"টি পণ্য যোগ হয়েছে");
+    }else{
+      const d=Object.assign({id,size:fd.get("size").trim(),sku,opening:+fd.get("opening")||0},base);
+      if(p.sample)d.sample=true;
+      await db.doc("products/"+id).set(d);await db.doc("costs/"+id).set({id,cost});toast("পণ্য সেভ হয়েছে");
+    }
+  }));
+  return f;
+}
+function restockModal(id){
+  const p=S.products.find(x=>x.id===id);if(!p)return;
+  openModal("স্টক যোগ: "+pname(p),`<div class="g2"><label>কতটি এল<input name="qty" type="number" min="1" inputmode="numeric" required></label><label>তারিখ<input name="date" type="date" value="${today()}" required></label></div><label>নোট<input name="note" placeholder="সরবরাহকারী / ব্যাচ"></label>`,
+  fd=>guard(async()=>{await add("restocks",{pid:id,qty:+fd.get("qty"),date:fd.get("date"),note:fd.get("note")});toast("স্টক যোগ হয়েছে")}));
+}
+
+VIEWS.sales=function(){
+  const list=S.sales.filter(s=>(s.date||"").slice(0,7)===F.month&&(!F.channel||s.channel===F.channel)&&(!F.branch||s.branch===F.branch)&&(!F.status||s.status===F.status)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.no||0)-(a.no||0));
+  const tot=sum(list.filter(live),s=>s.total);
+  return `<div class="bar"><h1>বিক্রি ও অর্ডার</h1><div class="r">${monthSel()}
+   <select data-f="channel"><option value="">অনলাইন + অফলাইন</option>${opt(["অনলাইন","অফলাইন"],F.channel)}</select>
+   <select data-f="branch"><option value="">সব শাখা</option>${opt(cfg().branches,F.branch)}</select>
+   <select data-f="status"><option value="">সব স্ট্যাটাস</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===F.status?" selected":""}>${v[0]}</option>`).join("")}</select>
+   <button class="btn pri" data-act="newSale">+ নতুন বিক্রি</button></div></div>
+  <p class="muted" style="margin:0 0 12px">${nb(list.length)}টি অর্ডার · মোট ${tk(tot)}</p>
+  ${list.length?`<div class="panel tw"><table><thead><tr><th>নং</th><th>তারিখ</th><th>কাস্টমার</th><th>পণ্য</th><th>মাধ্যম</th><th class="n">মোট</th><th class="n">বাকি</th><th>স্ট্যাটাস</th><th></th></tr></thead><tbody>
+  ${list.map(s=>{const d=C.due(s),st=ST[s.status]||ST.delivered;
+   return `<tr><td>${nb(s.no||0)}</td><td>${esc(s.date)}</td><td>${esc(s.customer||"ওয়াক-ইন")}${sampleTag(s)}<div class="muted" style="font-size:11px">${esc(s.phone||"")}</div></td>
+   <td style="max-width:220px">${(s.items||[]).map(i=>esc(i.name)+" ×"+nb(i.qty)).join("<br>")}</td><td>${esc(s.channel)}<div class="muted" style="font-size:11px">${esc(s.branch||"")}</div></td>
+   <td class="n">${tk(s.total)}</td><td class="n">${d?`<span class="pill warn">${tk(d)}</span>`:"—"}</td>
+   <td><span class="pill ${st[1]}">${st[0]}</span></td>
+   <td class="n" style="white-space:nowrap"><button class="btn sm" data-act="saleDetail" data-id="${s.id}">বিস্তারিত</button>${isAdmin?` <button class="btn sm del" data-act="delSale" data-id="${s.id}">মুছুন</button>`:""}</td></tr>`}).join("")}
+  </tbody></table></div>`:`<div class="empty">এই মাসে কোনো বিক্রি নেই</div>`}`;
+};
+function saleModal(){
+  if(!S.products.length){toast("আগে পণ্য যোগ করুন (পণ্য ও স্টক ট্যাব)");return}
+  const po=S.products.slice().sort((a,b)=>pname(a).localeCompare(pname(b),"bn")).map(p=>`<option value="${p.id}">${esc(pname(p))}${p.sku?" ["+esc(p.sku)+"]":""} (স্টক ${nb(C.stock[p.id])})</option>`).join("");
+  const c=cfg();
+  const f=openModal("নতুন বিক্রি / অর্ডার",`
+   <div class="g3"><label>তারিখ<input type="date" name="date" value="${today()}" required></label><label>মাধ্যম<select name="channel">${opt(["অফলাইন","অনলাইন"])}</select></label><label>শাখা<select name="branch">${opt(c.branches)}</select></label></div>
+   <div class="g2"><label>কাস্টমারের নাম<input name="customer"></label><label>ফোন<input name="phone" type="tel" inputmode="tel"></label></div>
+   <div><label style="margin-bottom:6px">প্রোডাক্ট কোড (স্ক্যান করুন বা লিখে Enter চাপুন)</label><input id="scan" placeholder="BW-VH-M" autocomplete="off" style="margin-bottom:10px"><label style="margin-bottom:6px">পণ্য</label><div id="items"></div><button type="button" class="btn sm" id="addIt">+ আরেকটি পণ্য</button></div>
+   <div class="g3"><label>ডিসকাউন্ট (৳)<input name="discount" type="number" min="0" step="any" inputmode="decimal" value="0"></label><label>ডেলিভারি চার্জ (৳)<input name="delivery" type="number" min="0" step="any" inputmode="decimal" value="0"></label><label>পেয়েছি (৳)<input name="paid" type="number" min="0" step="any" inputmode="decimal" value="0"></label></div>
+   <div id="sum"></div>
+   <div id="onl" class="form" hidden><div class="g2"><label>কুরিয়ার<select name="courier">${opt(COURIERS)}</select></label><label>ট্র্যাকিং নম্বর<input name="tracking"></label></div><label>ঠিকানা<textarea name="address"></textarea></label></div>
+   <label>স্ট্যাটাস<select name="status">${Object.entries(ST).slice(0,3).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select></label>
+   <label>নোট<input name="note"></label>`,
+  (fd,form)=>guard(async()=>{
+    const items=[...form.querySelectorAll(".it")].map(r=>{const p=S.products.find(x=>x.id===r.querySelector(".ip").value);return p?{pid:p.id,name:pname(p),qty:+r.querySelector(".iq").value,price:+r.querySelector(".ir").value,cost:C.cost[p.id]||0}:null}).filter(i=>i&&i.qty>0);
+    if(!items.length){toast("কমপক্ষে একটি পণ্য দিন");throw new Error("পণ্য নেই")}
+    const need={};items.forEach(i=>{need[i.pid]=(need[i.pid]||0)+i.qty});
+    for(const pid in need){if(need[pid]>C.stock[pid]){toast("স্টক কম: "+items.find(i=>i.pid===pid).name);throw new Error("স্টক কম")}}
+    const discount=+fd.get("discount")||0,delivery=+fd.get("delivery")||0,total=items.reduce((a,i)=>a+i.qty*i.price,0)-discount+delivery,paid=Math.min(+fd.get("paid")||0,total);
+    if(paid<total&&!fd.get("customer").trim()&&!fd.get("phone").trim()){toast("বাকি থাকলে কাস্টমারের নাম বা ফোন দিন");throw new Error("নাম লাগবে")}
+    const no=Math.max(0,...S.sales.map(s=>s.no||0))+1,online=fd.get("channel")==="অনলাইন";
+    const d={no,date:fd.get("date"),channel:fd.get("channel"),branch:fd.get("branch"),customer:fd.get("customer").trim(),phone:fd.get("phone").trim(),items,discount,delivery,total,paid,status:fd.get("status"),note:fd.get("note")};
+    if(online){d.courier=fd.get("courier");d.tracking=fd.get("tracking").trim();d.address=fd.get("address").trim()}
+    await add("sales",d);toast("বিক্রি সেভ হয়েছে");
+  }),"বিক্রি সেভ করুন");
+  const box=f.querySelector("#items");let paidTouched=false;
+  const calcSum=()=>{
+    const rows=[...f.querySelectorAll(".it")],sub=rows.reduce((a,r)=>a+(+r.querySelector(".iq").value||0)*(+r.querySelector(".ir").value||0),0);
+    const dis=+f.discount.value||0,del=+f.delivery.value||0,tot=sub-dis+del;
+    if(!paidTouched)f.paid.value=tot>0?tot:0;
+    const due=Math.max(0,tot-(+f.paid.value||0));
+    f.querySelector("#sum").innerHTML=`<div><span>পণ্যের যোগফল</span><span>${tk(sub)}</span></div><div><span>ডিসকাউন্ট</span><span>−${tk(dis)}</span></div><div><span>ডেলিভারি</span><span>${tk(del)}</span></div><div class="t"><span>মোট</span><span>${tk(tot)}</span></div><div><span>বাকি</span><span>${tk(due)}</span></div>`;
+  };
+  const addRow=(pid)=>{
+    const d=document.createElement("div");d.className="it";
+    d.innerHTML=`<select class="ip" aria-label="পণ্য">${po}</select><input class="iq" type="number" min="1" value="1" inputmode="numeric" aria-label="পরিমাণ"><input class="ir" type="number" min="0" step="any" inputmode="decimal" aria-label="দাম"><button type="button" class="btn sm del" aria-label="বাদ দিন">×</button>`;
+    const sel=d.querySelector(".ip"),pr=d.querySelector(".ir"),setP=()=>{const p=S.products.find(x=>x.id===sel.value);pr.value=p?p.price:0;calcSum()};
+    sel.addEventListener("change",setP);d.querySelector("button").addEventListener("click",()=>{if(box.children.length>1){d.remove();calcSum()}});
+    box.appendChild(d);if(pid)sel.value=pid;setP();
+  };
+  let untouched=true;
+  f.querySelector("#addIt").addEventListener("click",()=>{untouched=false;addRow()});addRow();
+  box.addEventListener("change",()=>{untouched=false});
+  f.querySelector("#scan").addEventListener("keydown",e=>{
+    if(e.key!=="Enter")return;e.preventDefault();
+    const v=e.target.value.trim().toLowerCase();if(!v)return;
+    const p=S.products.find(x=>(x.sku||"").toLowerCase()===v);
+    if(!p){toast("এই কোডের পণ্য পাওয়া যায়নি");return}
+    if(untouched){box.innerHTML="";untouched=false}
+    const row=[...box.querySelectorAll(".it")].find(r=>r.querySelector(".ip").value===p.id);
+    if(row){row.querySelector(".iq").value=(+row.querySelector(".iq").value||0)+1;calcSum()}else addRow(p.id);
+    e.target.value="";
+  });
+  f.addEventListener("input",e=>{if(e.target.name==="paid")paidTouched=true;calcSum()});
+  f.channel.addEventListener("change",()=>{const o=f.channel.value==="অনলাইন";f.querySelector("#onl").hidden=!o;f.status.value=o?"pending":"delivered"});
+  f.status.value="delivered";
+}
+function saleDetail(id){
+  const s=S.sales.find(x=>x.id===id);if(!s)return;
+  const d=C.due(s),online=s.channel==="অনলাইন";
+  const f=openModal("অর্ডার #"+nb(s.no||0),`
+   <div class="muted">${esc(s.date)} · ${esc(s.channel)} · ${esc(s.branch||"")}</div>
+   <div class="panel" style="padding:10px 12px">${(s.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(i.name)} ×${nb(i.qty)}</span><span>${tk(i.qty*i.price)}</span></div>`).join("")}
+   <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:600"><span>মোট</span><span>${tk(s.total)}</span></div>
+   <div style="display:flex;justify-content:space-between"><span class="muted">পেয়েছি</span><span>${tk(C.paid(s))}</span></div>
+   <div style="display:flex;justify-content:space-between"><span class="muted">বাকি</span><span>${tk(d)}</span></div></div>
+   <div class="g2"><label>কাস্টমার<input name="customer" value="${esc(s.customer||"")}"></label><label>ফোন<input name="phone" value="${esc(s.phone||"")}"></label></div>
+   <label>স্ট্যাটাস<select name="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===s.status?" selected":""}>${v[0]}</option>`).join("")}</select></label>
+   ${online?`<div class="g2"><label>কুরিয়ার<select name="courier">${opt(COURIERS,s.courier)}</select></label><label>ট্র্যাকিং<input name="tracking" value="${esc(s.tracking||"")}"></label></div><label>ঠিকানা<textarea name="address">${esc(s.address||"")}</textarea></label>`:""}
+   <label>নোট<input name="note" value="${esc(s.note||"")}"></label>
+   ${d>0?`<button type="button" class="btn gold" data-act="receive" data-id="${s.id}">এই অর্ডারের বাকি টাকা নিন</button>`:""}`,
+  fd=>guard(async()=>{
+    const u={customer:fd.get("customer").trim(),phone:fd.get("phone").trim(),status:fd.get("status"),note:fd.get("note")};
+    if(online){u.courier=fd.get("courier");u.tracking=fd.get("tracking").trim();u.address=fd.get("address").trim()}
+    await db.doc("sales/"+id).update(u);toast("আপডেট হয়েছে");
+  }));
+  return f;
+}
+
+function groups(){
+  const g={};
+  S.sales.forEach(s=>{const d=C.due(s);if(d<=0)return;const k=(s.phone||s.customer||"").trim().toLowerCase()||"অজানা";(g[k]=g[k]||{key:k,name:s.customer||"নাম নেই",phone:s.phone||"",sales:[],due:0,sample:true}).sales.push(s);g[k].due+=d;if(!s.sample)g[k].sample=false});
+  return Object.values(g).sort((a,b)=>b.due-a.due);
+}
+VIEWS.dues=function(){
+  const gs=groups(),tot=sum(gs,g=>g.due);
+  return `<div class="bar"><h1>বাকি খাতা</h1><div class="muted">মোট বাকি <b style="color:var(--fg)">${tk(tot)}</b> · ${nb(gs.length)} জন</div></div>
+  ${gs.length?`<div class="grid">${gs.map(g=>`<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>${esc(g.name)}</b>${g.sample?'<span class="sample">নমুনা</span>':""}<div class="muted" style="font-size:12px">${esc(g.phone)}</div></div><div style="display:flex;gap:10px;align-items:center"><span style="font-size:18px;font-weight:600">${tk(g.due)}</span><button class="btn gold sm" data-act="collect" data-key="${esc(g.key)}">টাকা নিন</button></div></div>
+   <details style="margin-top:8px"><summary>${nb(g.sales.length)}টি অর্ডার দেখুন</summary><div class="tw"><table><tbody>${g.sales.map(s=>`<tr><td>#${nb(s.no||0)}</td><td>${esc(s.date)}</td><td class="n">মোট ${tk(s.total)}</td><td class="n">বাকি ${tk(C.due(s))}</td></tr>`).join("")}</tbody></table></div></details></div>`).join("")}</div>`:`<div class="empty">কোনো বাকি নেই</div>`}`;
+};
+function collectModal(key,onlySale){
+  let sales;
+  if(onlySale){const s=S.sales.find(x=>x.id===onlySale);sales=s?[s]:[]}else{const g=groups().find(x=>x.key===key);sales=g?g.sales:[]}
+  sales=sales.filter(s=>C.due(s)>0).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const max=sum(sales,C.due);if(!max){toast("বাকি নেই");return}
+  openModal("বাকি আদায়",`<p class="muted" style="margin:0">মোট বাকি ${tk(max)}। টাকা পুরোনো অর্ডার থেকে আগে কাটবে।</p><div class="g2"><label>পরিমাণ (৳)<input name="amount" type="number" min="1" max="${max}" step="any" inputmode="decimal" required value="${max}"></label><label>তারিখ<input name="date" type="date" value="${today()}" required></label></div><label>মাধ্যম<select name="method">${opt(["ক্যাশ","বিকাশ","নগদ","ব্যাংক"])}</select></label><label>নোট<input name="note"></label>`,
+  fd=>guard(async()=>{
+    let left=Math.min(+fd.get("amount"),max);
+    for(const s of sales){if(left<=0)break;const a=Math.min(left,C.due(s));await add("payments",{saleId:s.id,amount:a,date:fd.get("date"),method:fd.get("method"),note:fd.get("note")});left-=a}
+    toast("টাকা জমা হয়েছে");
+  }),"জমা করুন");
+}
+
+VIEWS.expenses=function(){
+  const list=monthExp(F.month).sort((a,b)=>b.date.localeCompare(a.date)),tot=sum(list,e=>e.amount);
+  const by={};list.forEach(e=>{by[e.cat]=(by[e.cat]||0)+e.amount});
+  return `<div class="bar"><h1>খরচ</h1><div class="r">${monthSel()}<button class="btn pri" data-act="newExpense">+ খরচ যোগ</button></div></div>
+  <div class="grid tiles"><div class="tile"><div class="l">${mLabel(F.month)} এর খরচ</div><div class="v">${tk(tot)}</div><div class="s">খরচ যোগ করলে ক্যাশ ও নিট লাভ কমে</div></div></div>
+  <div class="grid two"><div class="panel"><h2>ধরন অনুযায়ী</h2>${Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>hb(k,v,tot)).join(""):`<div class="empty">এই মাসে খরচ নেই</div>`}</div>
+  <div class="panel tw"><h2>তালিকা</h2>${list.length?`<table><tbody>${list.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}${sampleTag(e)}<div class="muted" style="font-size:11px">${esc(e.note||"")}</div></td><td class="n">${tk(e.amount)}</td><td class="n"><button class="btn sm del" data-act="delExpense" data-id="${e.id}">মুছুন</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">কিছু নেই</div>`}</div></div>`;
+};
+function expenseModal(pre){
+  pre=pre||{};
+  openModal("খরচ যোগ",`<div class="g2"><label>তারিখ<input type="date" name="date" value="${today()}" required></label><label>পরিমাণ (৳)<input name="amount" type="number" min="1" step="any" inputmode="decimal" required value="${pre.amount||""}"></label></div><label>ধরন<select name="cat">${opt(EXPC,pre.cat)}</select></label><label>শাখা<select name="branch">${opt(cfg().branches)}</select></label><label>নোট<input name="note" value="${esc(pre.note||"")}"></label>`,
+  fd=>guard(async()=>{await add("expenses",{date:fd.get("date"),amount:+fd.get("amount"),cat:fd.get("cat"),branch:fd.get("branch"),note:fd.get("note")});toast("খরচ যোগ হয়েছে")}));
+}
+
+VIEWS.team=function(){
+  const ms=monthSales(F.month),br=cfg().branches;
+  return `<div class="bar"><h1>শাখা ও স্টাফ</h1><div class="r">${monthSel()}<button class="btn pri" data-act="newStaff">+ স্টাফ যোগ</button></div></div>
+  <div class="grid two"><div class="panel tw"><h2>শাখা অনুযায়ী বিক্রি (${mLabel(F.month)})</h2><table><thead><tr><th>শাখা</th><th class="n">অর্ডার</th><th class="n">বিক্রি</th><th class="n">লাভ</th></tr></thead><tbody>${br.map(b=>{const x=ms.filter(s=>s.branch===b);return `<tr><td>${esc(b)}</td><td class="n">${nb(x.length)}</td><td class="n">${tk(sum(x,s=>s.total))}</td><td class="n">${tk(sum(x,profitOf))}</td></tr>`}).join("")}</tbody></table></div>
+  <div class="panel tw"><h2>স্টাফ</h2>${S.staff.length?`<table><tbody>${S.staff.map(s=>`<tr><td>${esc(s.name)}<div class="muted" style="font-size:11px">${esc(s.role||"")} · ${esc(s.branch||"")} · ${esc(s.phone||"")}</div></td><td class="n">${tk(s.salary)}</td><td class="n" style="white-space:nowrap"><button class="btn sm" data-act="paySalary" data-id="${s.id}">বেতন দিন</button> <button class="btn sm del" data-act="delStaff" data-id="${s.id}">মুছুন</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">কোনো স্টাফ নেই</div>`}</div></div>`;
+};
+function staffModal(){
+  openModal("স্টাফ যোগ",`<label>নাম<input name="name" required></label><div class="g2"><label>দায়িত্ব<input name="role" placeholder="সেলস, ডেলিভারি"></label><label>ফোন<input name="phone" type="tel"></label></div><div class="g2"><label>শাখা<select name="branch">${opt(cfg().branches)}</select></label><label>মাসিক বেতন (৳)<input name="salary" type="number" min="0" inputmode="decimal" value="0"></label></div>`,
+  fd=>guard(async()=>{await add("staff",{name:fd.get("name").trim(),role:fd.get("role"),phone:fd.get("phone"),branch:fd.get("branch"),salary:+fd.get("salary")});toast("স্টাফ যোগ হয়েছে")}));
+}
+
+function csvText(rows){return "﻿"+rows.map(r=>r.map(c=>{c=String(c==null?"":c);return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n")}
+async function save(name,data){
+  const dl=await claude.use("downloads");
+  if(!dl){toast("এই ভিউতে ডাউনলোড চালু নেই");return}
+  try{await dl.save({filename:name,data});toast("ফাইল সেভ হয়েছে")}catch(e){if(e&&e.code!=="declined")toast("ডাউনলোড হয়নি: "+(e.message||e.code))}
+}
+const EXPORTS={
+  sales:()=>["বিক্রি.csv",csvText([["নং","তারিখ","মাধ্যম","শাখা","কাস্টমার","ফোন","পণ্য","মোট","পেয়েছি","বাকি","লাভ","স্ট্যাটাস","কুরিয়ার","ট্র্যাকিং"]].concat(S.sales.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[s.no,s.date,s.channel,s.branch,s.customer,s.phone,(s.items||[]).map(i=>i.name+" x"+i.qty).join("; "),s.total,C.paid(s),C.due(s),profitOf(s),(ST[s.status]||[s.status])[0],s.courier||"",s.tracking||""])))],
+  stock:()=>["স্টক.csv",csvText([["পণ্য","ধরন","SKU","স্টক","কেনা দাম","বিক্রি দাম","স্টকের মূল্য"]].concat(S.products.map(p=>[pname(p),p.cat,p.sku,C.stock[p.id],C.cost[p.id]||0,p.price,Math.max(0,C.stock[p.id])*(C.cost[p.id]||0)])))],
+  expenses:()=>["খরচ.csv",csvText([["তারিখ","ধরন","শাখা","পরিমাণ","নোট"]].concat(S.expenses.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.cat,e.branch,e.amount,e.note])))],
+  dues:()=>["বাকি.csv",csvText([["নাম","ফোন","মোট বাকি","অর্ডার সংখ্যা"]].concat(groups().map(g=>[g.name,g.phone,g.due,g.sales.length])))],
+  backup:()=>["black-whole-backup-"+today()+".json",JSON.stringify(Object.assign({exportedAt:new Date().toISOString()},S),null,1)]
+};
+VIEWS.reports=function(){
+  const m=F.month,ms=monthSales(m),ex=monthExp(m),sales=sum(ms,s=>s.total),gross=sum(ms,profitOf),exp=sum(ex,e=>e.amount);
+  const by={};ms.forEach(s=>(s.items||[]).forEach(i=>{const k=i.name;by[k]=by[k]||{q:0,r:0};by[k].q+=i.qty;by[k].r+=i.qty*i.price}));
+  const top=Object.entries(by).sort((a,b)=>b[1].r-a[1].r).slice(0,8);
+  return `<div class="bar"><h1>রিপোর্ট</h1><div class="r">${monthSel()}</div></div>
+  <div class="grid two"><div class="panel"><h2>${mLabel(m)} এর হিসাব</h2>
+   <table><tbody><tr><td>মোট বিক্রি</td><td class="n">${tk(sales)}</td></tr><tr><td>পণ্যের খরচ বাদে লাভ</td><td class="n">${tk(gross)}</td></tr><tr><td>অন্যান্য খরচ</td><td class="n">−${tk(exp)}</td></tr><tr><td><b>নিট লাভ / ক্ষতি</b></td><td class="n"><b style="color:${gross-exp>=0?"var(--good)":"var(--bad)"}">${gross-exp<0?"−":""}${tk(Math.abs(gross-exp))}</b></td></tr></tbody></table></div>
+  <div class="panel"><h2>সেরা বিক্রিত পণ্য</h2>${top.length?top.map(([k,v])=>hb(k+" ×"+nb(v.q),v.r,top[0][1].r)).join(""):`<div class="empty">এই মাসে বিক্রি নেই</div>`}</div></div>
+  <div class="panel" style="margin-top:12px"><h2>Excel রিপোর্ট ও ব্যাকআপ</h2><p class="muted" style="margin-top:0">CSV ফাইল Excel বা Google Sheets-এ সরাসরি খোলে। বাংলা লেখাও ঠিক থাকে।</p>
+   <div class="r" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-act="export" data-k="sales">বিক্রি</button><button class="btn" data-act="export" data-k="stock">স্টক</button><button class="btn" data-act="export" data-k="expenses">খরচ</button><button class="btn" data-act="export" data-k="dues">বাকি</button><button class="btn gold" data-act="export" data-k="backup">সব ডেটা ব্যাকআপ (JSON)</button></div></div>`;
+};
+
+let syncing=false;
+async function syncPublic(){
+  if(!db||!isAdmin||syncing||!L.sales||!L.pub||!L.cfg)return;
+  let next;
+  if(!cfg().showDaily)next={off:true,days:[]};
+  else{
+    const days=[];
+    for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+      const x=S.sales.filter(s=>live(s)&&s.date===k);
+      days.push({date:k,orders:x.length,items:sum(x,s=>sum(s.items||[],i=>i.qty)),sales:sum(x,s=>s.total)})}
+    next={off:false,days};
+  }
+  if(S.pub&&JSON.stringify({off:!!S.pub.off,days:S.pub.days||[]})===JSON.stringify(next))return;
+  if(!S.pub&&next.off)return;
+  syncing=true;
+  try{await db.doc("public/daily").set(Object.assign({},next,{updatedAt:new Date().toISOString()}))}catch(e){}
+  syncing=false;
+}
+function dailyPanel(){
+  const p=S.pub;if(!db||!p||p.off||!(p.days||[]).length)return "";
+  const t=p.days[0],rest=p.days.slice(1);
+  return `<div class="panel" style="margin-bottom:16px"><h2>আজকের হিসাব (${esc(t.date)})</h2><div class="grid tiles" style="margin-bottom:8px"><div class="tile"><div class="l">আজকের বিক্রি</div><div class="v">${tk(t.sales)}</div></div><div class="tile"><div class="l">অর্ডার</div><div class="v">${nb(t.orders)}টি</div></div><div class="tile"><div class="l">পণ্য বিক্রি</div><div class="v">${nb(t.items)}টি</div></div></div><div class="tw"><table><tbody>${rest.map(d=>`<tr><td>${esc(d.date)}</td><td class="n">${nb(d.orders)}টি অর্ডার</td><td class="n">${tk(d.sales)}</td></tr>`).join("")}</tbody></table></div><div class="muted" style="font-size:11px;margin-top:6px">সর্বশেষ আপডেট: ${esc((p.updatedAt||"").slice(0,16).replace("T"," "))} (UTC)</div></div>`;
+}
+VIEWS.shop=function(){
+  const c=cfg(),so=c.social;
+  const L=[["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube"],["facebook","Facebook"]].filter(x=>/^https:\/\//.test(so[x[0]]||""));
+  const wa=(so.whatsapp||"").replace(/\D/g,"");
+  const ps=S.products.filter(p=>p.listed!==false);
+  return `<div class="shopHero"><div class="w">BLACK WHOLE</div><div class="ar">بلاك هول</div><div class="tag">Elevate Your Wardrobe</div>
+   <div class="links">${L.map(x=>`<a href="${esc(so[x[0]])}" target="_blank" rel="noopener">${x[1]}</a>`).join("")}${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp এ অর্ডার</a>`:""}</div>
+   ${isAdmin&&L.length<2?`<p class="muted" style="font-size:12px;margin-bottom:0">TikTok ও YouTube লিংক সেটিংস ট্যাবে যোগ করুন</p>`:""}</div>
+  ${dailyPanel()}
+  ${!db?`<div class="note">পণ্যের তালিকা দেখতে Claude অ্যাকাউন্টে সাইন ইন করে লিংকটি খুলুন।</div>`:""}
+  ${ps.length?`<div class="grid pg">${ps.map(p=>{const out=isStaff&&C.stock&&C.stock[p.id]<=0;return `<div class="pc"><div class="art">${p.img?`<img src="/_blob/${esc(p.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:"BW"}</div><div class="b"><div class="nm">${esc(p.name)}</div><div class="mt">${esc([p.cat,p.size,p.color].filter(Boolean).join(" · "))}</div><div class="pr">${tk(p.price)} ${out?'<span class="pill bad">স্টক শেষ</span>':""}</div></div></div>`}).join("")}</div>`:(db?`<div class="empty">শপে দেখানোর মতো পণ্য এখনও নেই</div>`:"")}`;
+};
+
+VIEWS.config=function(){
+  const c=cfg(),so=c.social,samples=[].concat(S.products,S.sales,S.expenses).filter(x=>x.sample).length;
+  return `<div class="bar"><h1>সেটিংস</h1></div>
+  <div class="note"><b style="color:var(--fg)">অ্যাডমিন ও ২–৪টি ফোন:</b> এই অ্যাপ Claude অ্যাকাউন্ট দিয়ে লগইন চেনে। আলাদা ফোন নম্বর ও পাসওয়ার্ডের লগইন নেই। আপনার অ্যাকাউন্টে লিংক খুললে আপনি অ্যাডমিন। অন্য ফোনের জন্য পেজের Share মেনু থেকে ইমেইল দিয়ে যোগ করুন। Editor পাবে পূর্ণ অ্যাক্সেস, Contributor শুধু বিক্রি ও বাকি আদায় করতে পারবে এবং খরচ, লাভ ও সেটিংস দেখবে না।</div>
+  <form class="panel form" id="cf"><h2>শপ ও সোশ্যাল লিংক</h2>
+   <div class="g2"><label>TikTok লিংক<input name="tiktok" type="url" placeholder="https://www.tiktok.com/@..." value="${esc(so.tiktok)}"></label><label>YouTube লিংক<input name="youtube" type="url" placeholder="https://youtube.com/@..." value="${esc(so.youtube)}"></label></div>
+   <div class="g2"><label>Instagram লিংক<input name="instagram" type="url" value="${esc(so.instagram)}"></label><label>Facebook লিংক<input name="facebook" type="url" value="${esc(so.facebook)}"></label></div>
+   <label>WhatsApp নম্বর (দেশ কোডসহ, যেমন 8801XXXXXXXXX)<input name="whatsapp" inputmode="tel" value="${esc(so.whatsapp)}"></label>
+   <h2 style="margin-top:8px">ব্যবসার তথ্য</h2>
+   <div class="g2"><label>শাখা (প্রতি লাইনে একটি)<textarea name="branches">${esc(c.branches.join("\n"))}</textarea></label><label>পণ্যের ধরন (প্রতি লাইনে একটি)<textarea name="cats">${esc(c.cats.join("\n"))}</textarea></label></div>
+   <label class="ck"><input type="checkbox" name="showDaily"${c.showDaily?" checked":""}> আজকের বিক্রির হিসাব সবাইকে দেখান (শুধু বিক্রি, অর্ডার ও পণ্যের সংখ্যা। লাভ, বাকি ও কাস্টমারের নাম দেখানো হয় না)</label>
+   <label>কম স্টকের ডিফল্ট সীমা<input name="low" type="number" min="0" value="${c.low}"></label>
+   <label>পণ্যের অতিরিক্ত তথ্য (প্রতি লাইনে একটি, যেমন ফ্যাব্রিক, GSM, সরবরাহকারী)<textarea name="fields">${esc(c.fields.join("\n"))}</textarea></label>
+   <div class="acts"><button class="btn pri" type="submit">সেটিংস সেভ করুন</button></div></form>
+  ${samples?`<div class="panel" style="margin-top:12px"><h2>নমুনা ডেটা</h2><p class="muted" style="margin-top:0">অ্যাপ বোঝার জন্য ${nb(samples)}টি নমুনা এন্ট্রি আছে। নিজের ডেটা তোলার আগে মুছে ফেলুন।</p><button class="btn del" data-act="clearSample">নমুনা ডেটা মুছুন</button></div>`:""}`;
+};
+
+/* ---------- shell ---------- */
+function allowed(){return TABS.filter(t=>t[0]==="shop"||(isStaff&&(!t[2]||isAdmin)))}
+function render(){
+  if(!ready)return;
+  C=calc();
+  const al=allowed();
+  if(!al.find(t=>t[0]===tab))tab=al[0][0];
+  $("#tabs").innerHTML=al.map(t=>`<a href="#${t[0]}"${t[0]===tab?' class="on" aria-current="page"':""}>${t[1]}</a>`).join("");
+  $("#view").innerHTML=VIEWS[tab]();
+  const cf=$("#cf");if(cf)cf.addEventListener("submit",saveCfg);
+  syncPublic();
+}
+let raf=0;function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function route(){const h=location.hash.slice(1);if(VIEWS[h])tab=h;render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+function saveCfg(e){
+  e.preventDefault();const fd=new FormData(e.target),lines=k=>fd.get(k).split("\n").map(x=>x.trim()).filter(Boolean);
+  guard(async()=>{
+    const social={};["tiktok","youtube","instagram","facebook"].forEach(k=>{const v=fd.get(k).trim();social[k]=/^https:\/\//.test(v)?v:""});social.whatsapp=fd.get("whatsapp").trim();
+    await db.doc("settings/main").set({shop:"Black Whole",branches:lines("branches"),cats:lines("cats"),low:+fd.get("low")||0,showDaily:fd.get("showDaily")==="on",fields:lines("fields"),social});toast("সেটিংস সেভ হয়েছে");
+  });
+}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==="close")closeModal();
+  else if(a==="newSale")saleModal();
+  else if(a==="editProduct")productModal(id);
+  else if(a==="dupProduct")productModal(id,true);
+  else if(a==="restock")restockModal(id);
+  else if(a==="delProduct"){if(el.dataset.sure){guard(async()=>{await db.doc("products/"+id).delete();await db.doc("costs/"+id).delete();toast("মুছে ফেলা হয়েছে")})}else{el.dataset.sure="1";el.textContent="নিশ্চিত?";setTimeout(()=>{el.dataset.sure="";el.textContent="মুছুন"},3000)}}
+  else if(a==="delSale"||a==="delExpense"||a==="delStaff"){if(el.dataset.sure){guard(async()=>{await db.doc((a==="delSale"?"sales/":a==="delExpense"?"expenses/":"staff/")+id).delete();toast("মুছে ফেলা হয়েছে")})}else{el.dataset.sure="1";el.textContent="নিশ্চিত?";setTimeout(()=>{el.dataset.sure="";el.textContent="মুছুন"},3000)}}
+  else if(a==="saleDetail")saleDetail(id);
+  else if(a==="receive"){closeModal();collectModal(null,id)}
+  else if(a==="collect")collectModal(el.dataset.key);
+  else if(a==="newExpense")expenseModal();
+  else if(a==="newStaff")staffModal();
+  else if(a==="paySalary"){const s=S.staff.find(x=>x.id===id);if(s)expenseModal({cat:"বেতন",amount:s.salary,note:s.name+" এর বেতন"})}
+  else if(a==="export"){const r=EXPORTS[el.dataset.k]();save(r[0],r[1])}
+  else if(a==="clearSample")guard(async()=>{
+    const jobs=[];["products","sales","expenses","payments","restocks"].forEach(c=>S[c].filter(x=>x.sample).forEach(x=>jobs.push(db.doc(c+"/"+x.id).delete())));
+    S.products.filter(x=>x.sample).forEach(x=>jobs.push(db.doc("costs/"+x.id).delete()));
+    await Promise.all(jobs);toast("নমুনা ডেটা মুছে গেছে");
+  });
+});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.f;if(k){F[k]=e.target.value;render()}});
+
+/* ---------- boot ---------- */
+async function boot(){
+  ready=true;
+  const hint=setTimeout(()=>{$("#who").textContent="সংযোগ ধীর, অপেক্ষা করুন…";$("#view").innerHTML='<div class="empty">সংযোগ হতে একটু সময় লাগছে। পেজ বন্ধ না করে অপেক্ষা করুন। অনেকক্ষণ না হলে Claude অ্যাপ আপডেট করে আবার খুলুন।</div>'},7000);
+  const mark=(n,pr)=>{const t=setTimeout(()=>{$("#who").textContent="অপেক্ষা: "+n},4000);return Promise.resolve(pr).catch(()=>null).then(v=>{clearTimeout(t);return v})};
+  const got=await Promise.all([mark("user",claude.use("user")),mark("db",claude.use("db"))]);
+  clearTimeout(hint);user=got[0];db=got[1];
+  if(user){isAdmin=await user.canEdit();const w=await user.can("data.write");isStaff=!!db&&(w!==false)}
+  if(!db){isStaff=false;isAdmin=false;$("#who").textContent="সাইন ইন নেই";render();return}
+  let me={name:""};try{me=await user.me()}catch(e){}
+  $("#who").textContent=(me.name||"আপনি")+" · "+(isAdmin?"অ্যাডমিন":isStaff?"স্টাফ":"দর্শক");
+  const slow=setTimeout(()=>{$("#who").textContent+=" · সংযোগ ধীর"},10000);
+  const sub=(name,key)=>{
+    db.collection(name).onSnapshot(s=>{clearTimeout(slow);$("#dot").classList.add("on");S[key]=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));L[name]=1;sched()},err=>{if(err&&err.code==="revoked")$("#who").textContent="সংযোগ বিচ্ছিন্ন"});
+  };
+  [["products","products"],["costs","costs"],["sales","sales"],["payments","payments"],["expenses","expenses"],["restocks","restocks"],["staff","staff"]].forEach(x=>sub(x[0],x[1]));
+  db.doc("settings/main").onSnapshot(s=>{S.cfg=s.exists?s.data():null;L.cfg=1;sched()},()=>{});
+  db.doc("public/daily").onSnapshot(s=>{S.pub=s.exists?s.data():null;L.pub=1;sched()},()=>{L.pub=0});
+  route();
+}
+const h0=location.hash.slice(1);if(VIEWS[h0])tab=h0;
+(window.claude&&claude.use)?boot().catch(e=>{$("#who").textContent="ত্রুটি: "+((e&&e.message)||e)}):(ready=true,$("#who").textContent="সাইন ইন নেই",render());
+})();
+</script>
